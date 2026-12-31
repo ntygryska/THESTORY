@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Story — Planet 009 (Complete Day 1)</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #050505; color: #ffffff; width: 100vw; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; font-family: 'Courier Prime', monospace; }
+        #splash { position: fixed; inset: 0; background: #ffffff; display: flex; justify-content: center; align-items: center; z-index: 9999; cursor: pointer; animation: splashAutoHide 4.2s forwards; }
+        @keyframes splashAutoHide { 0% { opacity: 1; visibility: visible; } 72% { opacity: 1; visibility: visible; } 99% { opacity: 0; visibility: visible; } 100% { opacity: 0; visibility: hidden; display: none; pointer-events: none; } }
+        #intro-logo { display: block; margin: auto; width: 75%; max-width: 480px; height: auto; opacity: 0; animation: fadeInLogo 1.8s ease-out forwards, gentleGlow 2s ease-in-out 1.8s infinite alternate; }
+        @keyframes fadeInLogo { 0% { opacity: 0; transform: scale(0.88); filter: blur(4px); } 100% { opacity: 1; transform: scale(1); filter: blur(0px); } }
+        @keyframes gentleGlow { 0% { transform: scale(1); filter: drop-shadow(0 0 3px rgba(255,215,0,0.25)); } 100% { transform: scale(1.04); filter: drop-shadow(0 0 18px rgba(255,215,0,0.75)); } }
+        .screen { position: fixed; inset: 0; background: radial-gradient(circle, #2b0000 0%, #050505 88%); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 5000; text-align: center; padding: 20px; }
+        .hidden { display: none !important; }
+        h1 { font-family: 'Cinzel', serif; font-size: clamp(2.8rem, 8vw, 5rem); color: #d90429; text-shadow: 0 0 20px rgba(217,4,41,0.7); letter-spacing: 5px; margin-bottom: 10px; }
+        h2 { font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 5vw, 2.3rem); color: #ff3333; margin-bottom: 10px; letter-spacing: 3px; }
+        p { color: #ccc; margin-bottom: 24px; font-size: 1rem; }
+        .stack { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 410px; }
+        .btn { background: #d90429; color: #050505; border: 2px solid #ff2a4b; padding: 14px 22px; font-size: 1.05rem; font-weight: 900; font-family: 'Cinzel', serif; cursor: pointer; border-radius: 4px; box-shadow: 0 0 14px rgba(217,4,41,0.5); transition: 0.2s; }
+        .btn:hover { background: #ff1e42; transform: scale(1.03); box-shadow: 0 0 22px rgba(255,42,75,0.9); }
+        .btn-lock { background: #1a1a1a; color: #555; border: 2px solid #333; padding: 14px; font-size: 0.95rem; font-weight: 700; font-family: 'Cinzel', serif; cursor: not-allowed; border-radius: 4px; }
+        input { background: #140000; color: #fff; border: 2px solid #d90429; padding: 14px; font-size: 1.15rem; font-family: 'Courier Prime', monospace; text-align: center; border-radius: 4px; outline: none; }
+        .end-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 560px; max-height: 55vh; overflow-y: auto; margin-bottom: 16px; }
+        .end-card { background: #140000; border: 1px solid #4a0000; padding: 10px 14px; border-radius: 4px; text-align: left; }
+        .end-card.ok { border-color: #d90429; background: #260006; }
+        .end-t { font-family: 'Cinzel', serif; font-weight: 900; color: #ff4d6d; font-size: 0.9rem; }
+        .end-card:not(.ok) .end-t { color: #666; }
+        .end-d { color: #ccc; font-size: 0.82rem; margin-top: 2px; }
+        #game { position: relative; width: 100%; max-width: 960px; height: 100vh; max-height: 690px; background: #0d0d0d; border: 3px solid #d90429; overflow: hidden; }
+        #bg-layer, #bg-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; transition: transform 0.3s ease; }
+        #dark { position: absolute; inset: 0; background: radial-gradient(circle, rgba(0,0,0,0.28) 16%, rgba(0,0,0,0.94) 85%); z-index: 3; pointer-events: none; }
+        #danger-vignette { position: absolute; inset: 0; box-shadow: inset 0 0 85px rgba(255, 10, 30, 0.85); background: rgba(180, 0, 15, 0.14); z-index: 4; pointer-events: none; animation: dangerPulse 0.55s infinite alternate; }
+        @keyframes dangerPulse { from { opacity: 0.35; } to { opacity: 1; } }
+        #walk-fade { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 8; pointer-events: none; transition: opacity 0.28s ease; }
+        #walk-fade.active { opacity: 0.92; }
+        #char, #char-img { position: absolute; bottom: 185px; left: 50%; transform: translateX(-50%); height: 56%; z-index: 2; pointer-events: none; animation: breathe 3s ease-in-out infinite alternate; }
+        .char-svg { height: 100%; width: auto; filter: drop-shadow(0 0 12px #000); }
+        @keyframes breathe { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-6px); } }
+        .walk-bob { animation: walkBob 0.45s ease-in-out 3 !important; }
+        @keyframes walkBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.03); } }
+        .escape-run #bg-layer { animation: bgSprint 0.32s linear infinite; }
+        .escape-run #char, .escape-run #char-img { animation: charSprint 0.26s ease-in-out infinite alternate !important; }
+        @keyframes bgSprint { 0% { transform: scale(1.08) translate(0, 0); } 25% { transform: scale(1.1) translate(-12px, 5px); } 50% { transform: scale(1.08) translate(10px, -6px); } 75% { transform: scale(1.1) translate(-8px, -4px); } 100% { transform: scale(1.08) translate(0, 0); } }
+        @keyframes charSprint { from { transform: translateX(-53%) translateY(2px) rotate(-2deg); } to { transform: translateX(-47%) translateY(-12px) rotate(2deg); } }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-8px, 4px); } 50% { transform: translate(8px, -4px); } 75% { transform: translate(-5px, 3px); } }
+        #hud { position: absolute; top: 0; left: 0; width: 100%; background: rgba(15,0,0,0.95); border-bottom: 2px solid #d90429; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: bold; color: #ff4d6d; z-index: 10; flex-wrap: wrap; gap: 5px; }
+        .hud-b { background: #d90429; color: #050505; border: 1px solid #ff4d6d; padding: 4px 8px; font-size: 0.74rem; font-weight: 900; font-family: 'Cinzel', serif; cursor: pointer; border-radius: 3px; margin-left: 3px; }
+        #box { position: absolute; bottom: 14px; left: 3%; width: 94%; max-height: 48%; overflow-y: auto; background: rgba(8,0,0,0.96); border: 2px solid #d90429; padding: 18px 22px; z-index: 5; border-radius: 6px; box-shadow: 0 0 25px rgba(0,0,0,0.95); cursor: pointer; user-select: none; }
+        #spk { font-family: 'Cinzel', serif; font-weight: 900; color: #ff4d6d; margin-bottom: 8px; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 1.5px; }
+        #txt { margin-bottom: 12px; line-height: 1.62; min-height: 52px; font-size: 1.08rem; color: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
+        #next-hint { text-align: right; font-size: 0.88rem; font-weight: bold; color: #ff4d6d; letter-spacing: 1px; animation: blinkHint 1.1s infinite alternate; }
+        @keyframes blinkHint { from { opacity: 0.4; } to { opacity: 1; } }
+        #chc { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+        .c-btn { background: #d90429; color: #050505; border: 2px solid #ff2a4b; padding: 11px 14px; text-align: left; cursor: pointer; font-size: 0.96rem; font-weight: 700; font-family: 'Courier Prime', monospace; border-radius: 4px; transition: 0.2s; }
+        .c-btn:hover { background: #ff1e42; padding-left: 22px; }
+        #mini { position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; text-align: center; }
+        #arena { position: relative; width: 90%; height: 70%; border: 2px dashed #555; border-radius: 8px; margin-top: 12px; overflow: hidden; }
+        .orb { position: absolute; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #b0b0b0, #4a4a4a); border: 3px solid #e0e0e0; box-shadow: 0 0 15px rgba(200,200,200,0.6); cursor: pointer; }
+        .gen-grid { display: flex; justify-content: space-between; width: 100%; max-width: 440px; margin-top: 16px; gap: 36px; }
+        .gen-col { display: flex; flex-direction: column; gap: 12px; width: 45%; }
+        .wire-btn { padding: 13px; font-weight: 900; font-family: 'Cinzel', serif; border: 3px solid #fff; border-radius: 6px; cursor: pointer; color: #000; font-size: 0.92rem; transition: 0.2s; }
+        .wire-btn.sel { transform: scale(1.08); box-shadow: 0 0 18px #fff; }
+        .wire-btn.done { opacity: 0.3; pointer-events: none; text-decoration: line-through; }
+        .sc-ring { position: relative; width: 210px; height: 210px; border-radius: 50%; border: 12px solid #2a2a2a; margin: 18px auto; display: flex; align-items: center; justify-content: center; }
+        .sc-zone { position: absolute; inset: -12px; border-radius: 50%; border: 12px solid transparent; border-top-color: #ffffff; border-right-color: #ffd166; }
+        .sc-needle { position: absolute; width: 4px; height: 105px; background: #ff1e42; top: 0; left: 50%; transform-origin: bottom center; }
+    </style>
+</head>
+<body>
+    <audio id="audioKanaly" loop><source src="turning_pages-embers-in-the-dark-556275.mp3" type="audio/mpeg"></audio>
+    <audio id="audioBunkier" loop><source src="monume-game-636273.mp3" type="audio/mpeg"></audio>
+    <audio id="audioPustynia" loop><source src="atlasaudio-space-music-625739.mp3" type="audio/mpeg"></audio>
+    <audio id="audioPulapkaSunny" loop><source src="aramexiz-aramexiz-start-speed-up-631087.mp3" type="audio/mpeg"></audio>
+
+    <div id="splash" onclick="this.style.display='none'">
+        <img id="intro-logo" src="wstep.png" alt="Star Studio" onerror="document.getElementById('splash').style.display='none'">
+    </div>
+
+    <div id="s-title" class="screen">
+        <h1>THE STORY</h1>
+        <p>Planet 009 — Beneath the dying red glare of Betelgeuse...</p>
+        <div class="stack">
+            <button class="btn" onclick="go('s-title','s-pron')">NEW GAME</button>
+            <button class="btn" onclick="loadTitle()">LOAD SAVED SCENE</button>
+            <button class="btn" id="end-btn" onclick="openEnds()">ENDINGS (0 / 12)</button>
+        </div>
+    </div>
+
+    <div id="s-ends" class="screen hidden">
+        <h2>DISCOVERED ENDINGS</h2>
+        <p>Every choice on Planet 009 leaves a permanent mark.</p>
+        <div id="end-list" class="end-list"></div>
+        <button class="btn" onclick="go('s-ends','s-title')">BACK TO MENU</button>
+    </div>
+
+    <div id="s-pron" class="screen hidden">
+        <h2>CHOOSE YOUR PRONOUNS</h2>
+        <p>Your identity will be remembered throughout the story.</p>
+        <div class="stack">
+            <button class="btn" onclick="setPron('he')">He / Him</button>
+            <button class="btn" onclick="setPron('she')">She / Her</button>
+            <button class="btn" onclick="setPron('they')">They / Them</button>
+        </div>
+    </div>
+    <div id="s-name" class="screen hidden">
+        <h2>WHAT IS YOUR NAME (Y/N)?</h2>
+        <p>Enter your name before arriving on Planet 009.</p>
+        <div class="stack">
+            <input type="text" id="p-name" placeholder="Enter your name..." maxlength="20" autocomplete="off">
+            <button class="btn" onclick="setName()">CONFIRM</button>
+        </div>
+    </div>
+
+    <div id="s-race" class="screen hidden">
+        <h2>CHOOSE YOUR RACE</h2>
+        <p>Population: 100 Quadrillion. Each bloodline unlocks unique paths.</p>
+        <div class="stack">
+            <button class="btn" onclick="setRace('Star')">Star (Wish-granter / Outcast)</button>
+            <button class="btn" onclick="setRace('Moon')">Moon (Water control / Commoner)</button>
+            <button class="btn" onclick="setRace('Sun')">Sun (Fire control / Nobility)</button>
+            <button class="btn-lock" disabled>Black Hole (LOCKED — Royal 0.0002%)</button>
+        </div>
+    </div>
+
+    <div id="game" class="hidden">
+        <div id="hud">
+            <span id="h-day">DAY 1</span>
+            <span id="h-loc">RUINS</span>
+            <span id="h-race">RACE: STAR</span>
+            <span id="h-stat">TIRED | NO FOOD</span>
+            <span id="h-en">ENERGY: 100%</span>
+            <div>
+                <button class="hud-b" id="bgm-btn" onclick="toggleBgm()">BGM: ON</button>
+                <button class="hud-b" id="sfx-btn" onclick="toggleVoice()">SFX: ON</button>
+                <button class="hud-b" onclick="save()">SAVE</button>
+                <button class="hud-b" onclick="load()">LOAD</button>
+            </div>
+        </div>
+        <div id="bg-layer"></div>
+        <div id="dark" class="hidden"></div>
+        <div id="danger-vignette" class="hidden"></div>
+        <div id="walk-fade"></div>
+        <div id="char" class="hidden">
+            <svg id="svg-star" viewBox="0 0 300 450" class="char-svg hidden">
+                <path d="M120,75 Q60,30 45,70 Q85,85 120,85 Z" fill="#fff3b0" opacity="0.85"/><path d="M180,75 Q240,30 255,70 Q215,85 180,85 Z" fill="#fff3b0" opacity="0.85"/>
+                <path d="M115,165 Q20,110 15,190 Q70,210 115,195 Z" fill="#ffe066" opacity="0.9"/><path d="M185,165 Q280,110 285,190 Q230,210 185,195 Z" fill="#ffe066" opacity="0.9"/>
+                <path d="M120,260 Q45,250 40,300 Q85,305 120,285 Z" fill="#fff3b0" opacity="0.85"/><path d="M180,260 Q255,250 260,300 Q215,305 180,285 Z" fill="#fff3b0" opacity="0.85"/>
+                <path d="M125,380 Q75,375 70,410 Q105,410 125,395 Z" fill="#fff3b0" opacity="0.85"/><path d="M175,380 Q225,375 230,410 Q195,410 175,395 Z" fill="#fff3b0" opacity="0.85"/>
+                <path d="M165,270 Q245,290 235,220 Q225,190 250,180" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+                <path d="M135,65 Q115,25 95,20" fill="none" stroke="#111" stroke-width="4"/><circle cx="95" cy="20" r="8" fill="#ffd700"/>
+                <path d="M165,65 Q185,25 205,20" fill="none" stroke="#111" stroke-width="4"/><circle cx="205" cy="20" r="8" fill="#ffd700"/>
+                <ellipse cx="150" cy="110" rx="45" ry="55" fill="#d90429"/><circle cx="150" cy="95" r="32" fill="#ffe5d9"/>
+                <polygon points="120,135 180,135 195,310 105,310" fill="#1a1a1a"/><polygon points="130,190 170,190 175,260 125,260" fill="#f8f9fa"/>
+                <rect x="130" y="310" width="14" height="100" fill="#ffe5d9"/><rect x="156" y="310" width="14" height="100" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-sunny" viewBox="0 0 300 450" class="char-svg hidden">
+                <circle cx="150" cy="160" r="115" fill="#ff4500" opacity="0.3"/>
+                <polygon points="150,25 162,65 200,50 175,85 215,105 170,115 150,150 130,115 85,105 125,85 100,50 138,65" fill="#ff9e00"/>
+                <circle cx="150" cy="125" r="30" fill="#ffe5d9"/><circle cx="140" cy="122" r="4" fill="#d90429"/><circle cx="160" cy="122" r="4" fill="#d90429"/>
+                <polygon points="115,160 185,160 205,325 95,325" fill="#800000" stroke="#ffb703" stroke-width="3"/>
+                <rect x="128" y="325" width="15" height="85" fill="#ffe5d9"/><rect x="157" y="325" width="15" height="85" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-ignis" viewBox="0 0 300 450" class="char-svg hidden">
+                <polygon points="110,75 150,35 190,75 205,210 95,210" fill="#e63946"/><circle cx="150" cy="105" r="29" fill="#ffe5d9"/>
+                <circle cx="141" cy="102" r="4" fill="#ff9e00"/><circle cx="159" cy="102" r="4" fill="#ff9e00"/>
+                <polygon points="112,140 188,140 202,325 98,325" fill="#370617" stroke="#f48c06" stroke-width="3"/>
+                <rect x="128" y="325" width="15" height="90" fill="#ffe5d9"/><rect x="157" y="325" width="15" height="90" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-solis" viewBox="0 0 300 450" class="char-svg hidden">
+                <ellipse cx="150" cy="105" rx="44" ry="52" fill="#f77f00"/><circle cx="150" cy="105" r="29" fill="#ffe5d9"/>
+                <polygon points="112,140 188,140 202,325 98,325" fill="#4a1c17" stroke="#fcbf49" stroke-width="3"/>
+                <rect x="128" y="325" width="15" height="90" fill="#ffe5d9"/><rect x="157" y="325" width="15" height="90" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-astra" viewBox="0 0 300 450" class="char-svg hidden">
+                <ellipse cx="150" cy="110" rx="46" ry="56" fill="#e9d8a6"/>
+                <path d="M135,62 Q115,25 95,20" fill="none" stroke="#111" stroke-width="4"/><circle cx="95" cy="20" r="7" fill="#ffd700"/>
+                <path d="M165,62 Q185,25 205,20" fill="none" stroke="#111" stroke-width="4"/><circle cx="205" cy="20" r="7" fill="#ffd700"/>
+                <circle cx="150" cy="100" r="30" fill="#ffe5d9"/><rect x="132" y="92" width="18" height="10" fill="#111"/>
+                <polygon points="115,140 185,140 198,325 102,325" fill="#22223b" stroke="#ffd166" stroke-width="2"/>
+                <rect x="128" y="325" width="15" height="90" fill="#ffe5d9"/><rect x="157" y="325" width="15" height="90" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-lyra" viewBox="0 0 300 450" class="char-svg hidden">
+                <path d="M105,95 Q150,40 195,95 L205,230 L95,230 Z" fill="#1d3557"/><circle cx="150" cy="105" r="30" fill="#f1faee"/>
+                <path d="M138,62 A14,14 0 1,0 162,62 A10,10 0 1,1 138,62" fill="#a8dadc"/>
+                <polygon points="115,140 185,140 200,320 100,320" fill="#2b2d42"/><rect x="130" y="320" width="14" height="95" fill="#f1faee"/><rect x="156" y="320" width="14" height="95" fill="#f1faee"/>
+            </svg>
+            <svg id="svg-kael" viewBox="0 0 300 450" class="char-svg hidden">
+                <ellipse cx="150" cy="105" rx="42" ry="50" fill="#ffb703"/>
+                <path d="M138,60 L125,25" stroke="#222" stroke-width="4"/><circle cx="125" cy="25" r="6" fill="#ffd166"/>
+                <path d="M162,60 L175,25" stroke="#222" stroke-width="4"/><circle cx="175" cy="25" r="6" fill="#ffd166"/>
+                <circle cx="150" cy="105" r="30" fill="#ffe5d9"/><polygon points="112,140 188,140 198,325 102,325" fill="#3d405b"/>
+                <rect x="128" y="325" width="15" height="95" fill="#ffe5d9"/><rect x="157" y="325" width="15" height="95" fill="#ffe5d9"/>
+            </svg>
+            <svg id="svg-mira" viewBox="0 0 300 450" class="char-svg hidden">
+                <circle cx="150" cy="155" r="26" fill="#f1faee"/><path d="M122,150 Q150,115 178,150 L185,235 L115,235 Z" fill="#457b9d"/>
+                <polygon points="124,185 176,185 188,330 112,330" fill="#a8dadc"/><rect x="132" y="330" width="12" height="80" fill="#f1faee"/><rect x="156" y="330" width="12" height="80" fill="#f1faee"/>
+            </svg>
+            <svg id="svg-royal" viewBox="0 0 300 450" class="char-svg hidden">
+                <circle cx="150" cy="115" r="55" fill="#000000" stroke="#9d4edd" stroke-width="4"/>
+                <polygon points="130,55 140,35 150,50 160,35 170,55" fill="#ffd700"/>
+                <polygon points="105,155 195,155 215,340 85,340" fill="#10002b" stroke="#c77dff" stroke-width="3"/>
+            </svg>
+        </div>
+
+        <img id="char-img" src="" alt="" class="hidden">
+
+        <div id="box" onclick="advanceDialogue(event)">
+            <div id="spk"></div>
+            <p id="txt"></p>
+            <div id="next-hint" class="hidden">Click box to continue ▼</div>
+            <div id="chc"></div>
+        </div>
+
+        <div id="mini" class="hidden"></div>
+    </div>
+    <script>
+        const LOCATIONS = {
+            ruins: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#380005"/><stop offset="55%" stop-color="#8a0314"/><stop offset="100%" stop-color="#1a0003"/></linearGradient></defs><rect width="920" height="640" fill="url(#sky)"/><circle cx="760" cy="130" r="115" fill="#ff5400" opacity="0.55"/><circle cx="110" cy="85" r="22" fill="#e0e0e0" opacity="0.85"/><circle cx="175" cy="60" r="10" fill="#ccc" opacity="0.7"/><circle cx="230" cy="110" r="16" fill="#f5d0c5" opacity="0.8"/><circle cx="310" cy="70" r="8" fill="#fff" opacity="0.6"/><circle cx="420" cy="95" r="28" fill="#d8e2dc" opacity="0.75"/><circle cx="495" cy="55" r="12" fill="#ffe5d9" opacity="0.8"/><circle cx="570" cy="115" r="19" fill="#cad2c5" opacity="0.75"/><circle cx="640" cy="75" r="9" fill="#fff" opacity="0.65"/><circle cx="850" cy="90" r="14" fill="#f4acb7" opacity="0.8"/><g fill="#240004"><rect x="30" y="260" width="65" height="260"/><polygon points="115,520 115,310 135,335 155,300 185,345 185,520"/><rect x="210" y="210" width="80" height="310"/><polygon points="620,520 620,250 655,280 675,240 700,290 700,520"/><circle cx="660" cy="340" r="16" fill="#6e0210"/><rect x="730" y="230" width="75" height="290"/><rect x="820" y="290" width="85" height="230"/></g><g fill="#120002"><polygon points="0,520 0,360 40,390 85,375 85,520"/><polygon points="810,520 810,380 860,350 920,395 920,520"/><rect x="0" y="510" width="920" height="130" fill="#0d0001"/></g></svg>',
+            sewers: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#070a09"/><path d="M80,640 L80,260 Q460,40 840,260 L840,640 Z" fill="#111916" stroke="#1f2e29" stroke-width="10"/><rect x="0" y="470" width="920" height="170" fill="#0b1f1a"/><ellipse cx="460" cy="500" rx="430" ry="22" fill="#14362d" opacity="0.8"/><g stroke="#2c3b36" stroke-width="8"><line x1="210" y1="220" x2="210" y2="470"/><line x1="250" y1="200" x2="250" y2="470"/><line x1="290" y1="190" x2="290" y2="470"/><line x1="630" y1="190" x2="630" y2="470"/><line x1="670" y1="200" x2="670" y2="470"/><line x1="710" y1="220" x2="710" y2="470"/></g><circle cx="150" cy="300" r="6" fill="#ff9e00" opacity="0.7"/><circle cx="770" cy="300" r="6" fill="#ff9e00" opacity="0.7"/></svg>',
+            bunker: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#0b0908"/><rect x="70" y="120" width="780" height="420" fill="#171412" stroke="#332b26" stroke-width="10"/><rect x="130" y="210" width="160" height="110" fill="#261f1b"/><rect x="630" y="210" width="160" height="110" fill="#261f1b"/><circle cx="460" cy="150" r="14" fill="#ffb703" opacity="0.8"/><rect x="0" y="510" width="920" height="130" fill="#080605"/></svg>',
+            observatory: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#090612"/><path d="M120,640 L120,300 Q460,50 800,300 L800,640 Z" fill="#141026" stroke="#2b234d" stroke-width="8"/><polygon points="360,120 480,100 540,240 330,230" fill="#3a0412"/><circle cx="430" cy="160" r="18" fill="#d8e2dc" opacity="0.8"/><rect x="170" y="420" width="130" height="90" fill="#1f1a38"/><rect x="620" y="410" width="140" height="100" fill="#1f1a38"/><rect x="0" y="510" width="920" height="130" fill="#080510"/></svg>',
+            prison: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#120202"/><rect x="60" y="80" width="800" height="460" fill="#1f0404" stroke="#660708" stroke-width="8"/><g stroke="#4a4e69" stroke-width="12"><line x1="150" y1="80" x2="150" y2="540"/><line x1="250" y1="80" x2="250" y2="540"/><line x1="350" y1="80" x2="350" y2="540"/><line x1="450" y1="80" x2="450" y2="540"/><line x1="550" y1="80" x2="550" y2="540"/><line x1="650" y1="80" x2="650" y2="540"/><line x1="750" y1="80" x2="750" y2="540"/></g><ellipse cx="460" cy="495" rx="45" ry="14" fill="#adb5bd"/><rect x="0" y="510" width="920" height="130" fill="#0a0101"/></svg>',
+            star_house: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#1a050d"/><rect x="80" y="90" width="760" height="450" fill="#2b0916" stroke="#ff4d6d" stroke-width="6"/><g stroke="#ffd166" stroke-width="10"><line x1="220" y1="140" x2="220" y2="540"/><line x1="300" y1="140" x2="300" y2="540"/><line x1="380" y1="140" x2="380" y2="540"/><line x1="460" y1="140" x2="460" y2="540"/><line x1="540" y1="140" x2="540" y2="540"/><line x1="620" y1="140" x2="620" y2="540"/><line x1="700" y1="140" x2="700" y2="540"/></g><circle cx="460" cy="180" r="24" fill="#ffd700" opacity="0.5"/><rect x="0" y="510" width="920" height="130" fill="#0f0207"/></svg>',
+            wastes: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#4a040c"/><circle cx="460" cy="180" r="170" fill="#ff4d00" opacity="0.4"/><polygon points="0,520 180,380 390,490 610,360 920,520" fill="#290207"/><rect x="0" y="510" width="920" height="130" fill="#170104"/></svg>',
+            royal_palace: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><rect width="920" height="640" fill="#090014"/><circle cx="460" cy="170" r="95" fill="#000000" stroke="#9d4edd" stroke-width="8"/><polygon points="140,520 220,240 300,520" fill="#240046"/><polygon points="620,520 700,240 780,520" fill="#240046"/><rect x="310" y="280" width="300" height="240" fill="#10002b" stroke="#c77dff" stroke-width="4"/><rect x="0" y="510" width="920" height="130" fill="#05000a"/></svg>',
+            daisy_meadow: '<svg viewBox="0 0 920 640" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="healSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b4332"/><stop offset="50%" stop-color="#40916c"/><stop offset="100%" stop-color="#95d5b2"/></linearGradient><linearGradient id="greenEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2d6a4f"/><stop offset="100%" stop-color="#081c15"/></linearGradient></defs><rect width="920" height="640" fill="url(#healSky)"/><circle cx="140" cy="95" r="24" fill="#fff" opacity="0.75"/><circle cx="770" cy="115" r="32" fill="#ffe5d9" opacity="0.85"/><ellipse cx="460" cy="540" rx="560" ry="150" fill="url(#greenEarth)"/><path d="M90,510 Q80,475 70,455 M90,510 Q105,470 115,450 M240,520 Q230,480 220,460 M240,520 Q255,485 265,465 M690,515 Q680,475 670,455 M690,515 Q705,480 715,460 M820,505 Q810,470 800,450" stroke="#52b788" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="translate(320, 445)"><path d="M0,75 Q-5,35 0,0" stroke="#40916c" stroke-width="6" fill="none"/><path d="M-1,45 Q-22,35 -26,22 Q-10,25 -1,40 Z" fill="#52b788"/><path d="M1,35 Q22,25 26,12 Q10,15 1,30 Z" fill="#52b788"/><ellipse cx="0" cy="-18" rx="6" ry="15" fill="#ffffff"/><ellipse cx="0" cy="18" rx="6" ry="15" fill="#ffffff"/><ellipse cx="-18" cy="0" rx="15" ry="6" fill="#ffffff"/><ellipse cx="18" cy="0" rx="15" ry="6" fill="#ffffff"/><ellipse cx="-13" cy="-13" rx="6" ry="14" transform="rotate(-45 -13 -13)" fill="#ffffff"/><ellipse cx="13" cy="-13" rx="6" ry="14" transform="rotate(45 13 -13)" fill="#ffffff"/><ellipse cx="-13" cy="13" rx="6" ry="14" transform="rotate(45 -13 13)" fill="#ffffff"/><ellipse cx="13" cy="13" rx="6" ry="14" transform="rotate(-45 13 13)" fill="#ffffff"/><circle cx="0" cy="0" r="9" fill="#ffd166" stroke="#f77f00" stroke-width="2"/></g></svg>'
+        };
+        const ENDS = [
+            { id: "e1", t: "MAIN ENDING 1 — ASCENSION (DAY 2)", h: "Shield Star from Sunny's fatal flame in the observatory." },
+            { id: "e2", t: "ENDING 2 — GENERAL OF THE SUN (PACT)", h: "Accept Sunny's pact offer as a Sun (1. Tak)." },
+            { id: "e3", t: "ENDING 3 — ASHES UNDER BETELGEUSE", h: "Freeze in terror during Sunny's attack." },
+            { id: "e4", t: "MAIN ENDING 4 — THE DAISY (DAY 1.5)", h: "March into the wastes without food and give Star the last water." },
+            { id: "e5", t: "ENDING 5 — ETERNAL ECLIPSE", h: "March into the wastes without food and collapse together." },
+            { id: "e6", t: "ENDING 6 — BLADE OF VENGEANCE", h: "Grab the blade after Star falls and win the 12 grey orbs challenge." },
+            { id: "e7", t: "ENDING 7 — THE GUILLOTINE", h: "Fail the knife orbs or Skill Check combat challenge." },
+            { id: "e8", t: "ENDING 8 — HOUND OF THE SUN (SUN)", h: "As a Sun, choose '2. Nie', endure ZWS Prison training, and obey 'Sit'." },
+            { id: "e9", t: "ENDING 9 — THE FORBIDDEN WISH (STAR)", h: "As a Star, get locked in Star's mansion cage until the Day of Falling Stars." },
+            { id: "e10", t: "ENDING 10 — LUNAR CINDERS (MOON)", h: "As a Moon, lose strength in Sunny's Undertale trap." },
+            { id: "e11", t: "MAIN ENDING 11 — ROYAL SALVATION", h: "Survive Sunny's trap with food rations and reach the Black Hole Royals." },
+            { id: "e12", t: "MAIN ENDING 12 — SELF-ASCENSION (STAR)", h: "As a Star, talk to Astra, sever your antennae & tail, and become a Black Hole." }
+        ];
+        const STORY = {
+            start: {
+                n: "Narrator", voice: "narrator", bgm: "pustynia", loc: "ruins", locName: "BURNING RUINS", walk: true,
+                pages: [
+                    "You open your eyes on Planet 009 beneath the suffocating crimson glare of Betelgeuse and nine silent moons. Intact skyscrapers stand beside smoking ruins.",
+                    "Suddenly, quick footsteps echo through the red ash—and a 15-year-old girl steps directly in front of {name}, blocking the ruined avenue!",
+                    "She has bright red hair, star-tipped antennae, a dark tail, and four pairs of pale wings folded along her temples, back, thighs, and feet."
+                ],
+                s: "star", img: "", d: false, sh: false,
+                c: [
+                    { t: "Step back cautiously: 'Who are you? Why are you blocking my way?'", nx: "s1" },
+                    { t: "Look closely at the four pairs of wings on her body.", nx: "s1w" },
+                    { t: "Ask why the sky is burning red and why buildings are collapsing.", nx: "s2" }
+                ]
+            },
+            s1: {
+                n: "Star", voice: "star", bgm: "pustynia", loc: "ruins", locName: "BURNING RUINS",
+                pages: [
+                    "The 15-year-old girl quickly grabs {name}'s sleeve and pulls you into the shadows behind a shattered concrete wall!",
+                    "'Get down, {name}! Are you trying to get turned into ash by ZWS?! Stay low in the dark—call me Star!'"
+                ],
+                s: "star", img: "", d: true, sh: true,
+                c: [
+                    { t: "'What is ZWS? And who is attacking this city?'", nx: "s2" },
+                    { t: "'Why do you have four pairs of wings, Star?'", nx: "s1w" }
+                ]
+            },
+            s1w: {
+                n: "Star", voice: "star", bgm: "pustynia", loc: "ruins", locName: "BURNING RUINS",
+                pages: [
+                    "'These wings on my temples, back, thighs, and feet are a rare genetic disease—yet they're the only reason the Morning Sunset house didn't kill me at birth.'",
+                    "'I threw away their filthy surname. Keep your voice down, {name}, before ZWS patrols hear us!'"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [{ t: "Ask why the Morning Sunset family is destroying the city.", nx: "s2" }]
+            },
+            s2: {
+                n: "Star", voice: "star", bgm: "pustynia", loc: "ruins", locName: "BURNING RUINS",
+                pages: [
+                    "'Here on Planet 009, adulthood begins at age 5—and anyone over 21 can never become a mage. My youngest sister, Sunny, just turned 5 today.'",
+                    "'She immediately founded ZWS, the Eternal Sun Union. Out of 100 quadrillion inhabitants, a third are Suns, and she has begun wiping out every weaker race!'",
+                    "'Only 1,000,000 of us are still alive. Even the royal Black Holes—that untouchable 0.0002%—won't help because time moves too slowly for them.'"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [
+                    { t: "'Can't you use your Star powers to stop Sunny?'", nx: "s3" },
+                    { t: "'Where can we hide right now, Star?'", nx: "sewer_entry" }
+                ]
+            },
+            s3: {
+                n: "Star", voice: "star", bgm: "pustynia", loc: "ruins", locName: "BURNING RUINS",
+                pages: [
+                    "'My power only works once a year on the Day of Falling Stars! Every race here depends on moon or sun cycles—and today is Sun Day!'",
+                    "'Come on, {name}! Follow me down into the Dark Sewers—other survivors are hiding beneath the streets!'"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [{ t: "Follow Star down the iron manhole into the Dark Sewers.", nx: "sewer_entry" }]
+            },
+            sewer_entry: {
+                n: "Narrator", voice: "narrator", bgm: "kanaly", loc: "sewers", locName: "DARK SEWERS", walk: true,
+                pages: [
+                    "You and Star climb down the rusted ladder into the damp, echoing tunnels of the Dark Sewers. Calm underground echoes fill the dark.",
+                    "As soon as Star steps into the lantern light, hidden faces look up—and voices call out in relief!"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [
+                    { t: "Walk forward with Star toward the group of survivors.", nx: "sewer_greeting" },
+                    { t: "Search the dark side tunnel for food rations first.", nx: "sewer_search" }
+                ]
+            },
+            sewer_search: {
+                n: "Narrator", voice: "narrator", bgm: "kanaly", loc: "sewers", locName: "DARK SEWERS", walk: true,
+                pages: [
+                    "Behind a mossy stone pillar, you find sealed emergency food rations and water flasks! [FOOD COLLECTED]"
+                ],
+                s: "star", img: "", d: true, sh: false, en: 10, food: true,
+                c: [{ t: "Approach the survivors with Star.", nx: "sewer_greeting" }]
+            },
+            sewer_greeting: {
+                n: "Lyra (Moon Survivor)", voice: "lyra", bgm: "kanaly", loc: "sewers", locName: "DARK SEWERS",
+                pages: [
+                    "A young Moon woman with a glowing crescent on her forehead lowers her spear and sighs in huge relief:",
+                    "'Thank goodness... it's Star! Hi, Star! When we heard footsteps on the ladder, we were sure it was a ZWS execution squad!'",
+                    "Lyra smiles warmly at you: 'And you brought a survivor with you! Welcome down here, {name}. Come into the bunker before patrols spot us.'"
+                ],
+                s: "lyra", img: "", d: true, sh: false,
+                c: [{ t: "Enter the Underground Bunker with Star and Lyra.", nx: "bunker_hub" }]
+            },
+            bunker_hub: {
+                n: "Mira (Moon Child)", voice: "mira", bgm: "bunkier", loc: "bunker", locName: "UNDERGROUND BUNKER", walk: true,
+                pages: [
+                    "Inside the steel bunker, a small Moon girl runs up and hugs Star's knees: 'Hi, Star! You came back!'",
+                    "Kael, a 17-year-old Star boy without wings, waves from the gate: 'Hey, Star! Good to see you alive. You and {name} look completely exhausted.'",
+                    "Lyra points to a pile of blankets near the generator: 'Rest for a few minutes if you need to—it will steady your hands before we move on.'"
+                ],
+                s: "mira", img: "", d: true, sh: false,
+                c: [
+                    { t: "Sleep briefly out of exhaustion (+30% Energy & RESTED bonus for mini-games).", nx: "bunker_sleep", en: 30 },
+                    { t: "Stay awake and guard the bunker door without sleeping.", nx: "bunker_awake" }
+                ]
+            },
+            bunker_sleep: {
+                n: "Narrator", voice: "narrator", bgm: "bunkier", loc: "bunker", locName: "DREAMING IN BUNKER",
+                pages: [
+                    "Exhaustion pulls your eyelids shut. In a brief dream, you see nine silver moons orbiting a dying red giant while Star whispers: 'Stay strong, {name}...'",
+                    "BOOOOM! A deafening blast shakes the bunker! You wake up refreshed and focused [RESTED STATUS ACTIVE], just as the steel blast door jams!"
+                ],
+                s: "star", img: "", d: true, sh: true, rested: true,
+                c: [{ t: "Repair the Forsaken-style Gate Generator to escape!", nx: "GEN_MINI" }]
+            },
+            bunker_awake: {
+                n: "Kael (Star Outcast)", voice: "kael", bgm: "bunkier", loc: "bunker", locName: "UNDERGROUND BUNKER",
+                pages: [
+                    "Your eyes burn from exhaustion, but you stay on watch. Suddenly, heavy metallic boots slam against the bunker hatch!",
+                    "Kael yells: 'ZWS scout Ignis found the hatch! The blast door power is dead—{name}, wire the generator right now!'"
+                ],
+                s: "kael", img: "", d: true, sh: true,
+                c: [{ t: "Repair the Gate Generator under heavy pressure!", nx: "GEN_MINI" }]
+            },
+            gen_success: {
+                n: "Ignis (ZWS Scout)", voice: "ignis", bgm: "bunkier", loc: "bunker", locName: "BUNKER BREACH", run: true,
+                pages: [
+                    "The generator roars to life, opening the northern escape hatch just as red-haired ZWS scout Ignis blasts through the outer grate!",
+                    "Ignis points her flaming spear: 'Halt in the name of Sunny and ZWS! Surrender the winged traitor Star!'",
+                    "Lyra shouts: 'RUN, Star! Take {name} to the Moon Observatory!'"
+                ],
+                s: "ignis", img: "", d: false, sh: true,
+                c: [{ t: "Sprint through the northern tunnel toward the surface!", nx: "solis_meet" }]
+            },
+            gen_fail: {
+                n: "Ignis (ZWS Scout)", voice: "ignis", bgm: "bunkier", loc: "bunker", locName: "BUNKER AMBUSH", run: true,
+                pages: [
+                    "Sparks fly from the overloaded wires! Ignis blows the bunker lock open and hurls fireballs down the corridor!",
+                    "Star grabs your wrist and pulls you through a narrow ventilation shaft just in time, draining your energy!"
+                ],
+                s: "ignis", img: "", d: false, sh: true, en: -25,
+                c: [{ t: "Crawl out toward the northern ruins!", nx: "solis_meet" }]
+            },
+            solis_meet: {
+                n: "Solis (Defector Scout)", voice: "solis", bgm: "kanaly", loc: "sewers", locName: "NORTHERN TUNNEL", walk: true,
+                pages: [
+                    "In the narrow exit passage, a young Sun soldier with a cracked ZWS emblem steps out with her hands raised!",
+                    "'Don't shoot! My name is Solis. I deserted Sunny's squad when she ordered us to burn children. Here—take my emergency ration pack before you head up! [FOOD COLLECTED]'"
+                ],
+                s: "solis", img: "", d: true, sh: false, food: true,
+                c: [
+                    { t: "Thank Solis and climb up toward the Moon Observatory.", nx: "shelter_choice" },
+                    { t: "[SUN] Show your Sun crest and ask Solis about Sunny's trap.", nx: "solis_sun", race: "Sun" }
+                ]
+            },
+            solis_sun: {
+                n: "Solis (Defector Scout)", voice: "solis", bgm: "kanaly", loc: "sewers", locName: "NORTHERN TUNNEL",
+                pages: [
+                    "Solis salutes quietly: 'A Sun noble fighting against ZWS... Sunny is already waiting at the Moon Observatory. If you want to beat her, head into the Red Desert with food and find the Black Hole Royals!'"
+                ],
+                s: "solis", img: "", d: true, sh: false,
+                c: [{ t: "Climb up to the surface with Star.", nx: "shelter_choice" }]
+            },
+            shelter_choice: {
+                n: "Star", voice: "star", bgm: "pustynia", loc: "ruins", locName: "NORTHERN EXIT", walk: true,
+                pages: [
+                    "We emerge under the crimson glare of Betelgeuse. Exhaustion weighs heavily on your limbs, {name}. Where do we go?"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [
+                    { t: "Enter the darkened Moon Observatory for shelter (Restores energy).", nx: "s5", en: 10 },
+                    { t: "March into the Scorched Wastes WITHOUT food rations.", nx: "w1", en: -70 }
+                ]
+            },
+            s5: {
+                n: "Star", voice: "star", bgm: "bunkier", loc: "observatory", locName: "MOON OBSERVATORY", walk: true,
+                pages: [
+                    "Inside the cracked lunar observatory, Star touches the top of her skull quietly:",
+                    "'Stars are bred to grant one wish a year—and when we do, our bodies explode in agony until we rot and are reborn.'",
+                    "'I've never granted a wish, yet whenever I missed a speck of dust while cleaning, Star's Parents, Monny, or Sunny drove a fork into my skull and made me scrub my own blood.'"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [{ t: "Hear footsteps from the upper balcony of the observatory...", nx: "astra_meet" }]
+            },
+            astra_meet: {
+                n: "Astra (20-Year-Old Star)", voice: "astra", bgm: "bunkier", loc: "observatory", locName: "MOON OBSERVATORY",
+                pages: [
+                    "A 20-year-old Star girl with silver-gold hair and a black eyepatch over one eye steps down from the shadows: 'Hello, little Star... and hello, {name}.'",
+                    "'I'm Astra. Ten brutal conditions of betrayal, agony, and madness allow a Star to sever their antennae and tail and ascend into a Black Hole.'",
+                    "Astra hands you a glowing Star Shard: '[TIP: Click SAVE at the top now!]'"
+                ],
+                s: "astra", img: "", d: true, sh: false, shard: true,
+                c: [
+                    { t: "Brace yourself as blinding fire shatters the observatory doors!", nx: "sun1" },
+                    { t: "[STAR] Use Astra's shard, sever your antennae & tail, and ascend yourself!", nx: "e12", race: "Star" }
+                ]
+            },
+            w1: {
+                n: "Narrator", voice: "narrator", bgm: "pustynia", loc: "wastes", locName: "SCORCHED WASTES", walk: true,
+                pages: [
+                    "Marching into the choking red wastes without food rations drains your last strength.",
+                    "Both you and Star collapse behind a jagged boulder as starvation sets in..."
+                ],
+                s: "star", img: "", d: false, sh: true,
+                c: [
+                    { t: "Give Star the final drop of water and push her toward safety.", nx: "e4" },
+                    { t: "Close your eyes together in the freezing dust.", nx: "e5" }
+                ]
+            },
+            sun1: {
+                n: "Sunny (ZWS Leader)", voice: "sunny", bgm: "sunny", loc: "observatory", locName: "SUNNY'S TRAP", run: true,
+                pages: [
+                    "Blazing fire traps every exit of the ruined observatory! 5-year-old Sunny steps forward through the smoke:",
+                    "'Found you, little winged cleaner! And you brought a stray {race} named {name}!'",
+                    "Sunny stares straight at you—if you are a Sun, she smiles and offers a pact; if you are a Star or Moon, she unleashes a storm of fire immediately!"
+                ],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [
+                    { t: "Brace yourself as Sunny unleashes her Undertale firestorm!", nx: "UNDERTALE_MINI", raceNot: "Sun" },
+                    { t: "[SUN] Listen to Sunny's pact offer at the Altar of Flame.", nx: "sun_pact_offer", race: "Sun" }
+                ]
+            },
+            sun_pact_offer: {
+                n: "Sunny (ZWS Leader)", voice: "sunny", bgm: "sunny", loc: "observatory", locName: "SUNNY'S PACT",
+                pages: [
+                    "Sunny lowers her flames slightly, recognizing your royal Sun bloodline: 'A fellow Sun shouldn't die with a winged traitor, {name}.'",
+                    "'Sign the ZWS Blood Pact right now and become my General. What is your answer?'"
+                ],
+                s: "sunny", img: "", d: false, sh: false,
+                c: [
+                    { t: "1. Tak (Sign the pact and join ZWS)", nx: "e2" },
+                    { t: "2. Nie (Refuse Sunny's pact)", nx: "prison_1" },
+                    { t: "3. Rzuć się z nożem (Lunge at Sunny with a blade!)", nx: "SC_MINI" }
+                ]
+            },
+            sunny_win_options: {
+                n: "Sunny (ZWS Leader)", voice: "sunny", bgm: "pustynia", loc: "observatory", locName: "TRAP BROKEN!",
+                pages: [
+                    "Impossible! You dodged Sunny's fireballs, flame-bones, and Sun Blasters! Sunny steps back in shock as the wall of fire cracks open!"
+                ],
+                s: "sunny", img: "", d: false, sh: false,
+                c: [
+                    { t: "Throw yourself in front of Star to shield her final blast!", nx: "e1" },
+                    { t: "Grab a fallen blade and finish the fight (Skill Check + Orbs)!", nx: "SC_MINI" },
+                    { t: "Escape with Star into the Red Desert using your food rations!", nx: "desert_escape" }
+                ]
+            },
+            sunny_lose_route: {
+                n: "Sunny (ZWS Leader)", voice: "sunny", bgm: "cisza", loc: "observatory", locName: "OUT OF STRENGTH",
+                pages: [
+                    "Sunny's blasters and flame waves overwhelm you! Your strength drops to zero as chains snap around your wrists..."
+                ],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [
+                    { t: "[STAR] Be dragged in chains to the cage in Star's mansion...", nx: "star_cage_1", race: "Star" },
+                    { t: "[MOON] Face Sunny's final judgment as a captured Moon...", nx: "e10", race: "Moon" },
+                    { t: "Last-second desperate lunge with a fallen knife (12 Grey Orbs)!", nx: "ORB_MINI" }
+                ]
+            },
+            prison_1: {
+                n: "Ignis (Prison Warden)", voice: "ignis", bgm: "cisza", loc: "prison", locName: "ZWS ASH PRISON — DAY 1", walk: true,
+                pages: [
+                    "For refusing Sunny, you are locked inside a scorching iron cage in ZWS Ash Prison. Red-haired warden Ignis stands outside with a whip and a silver bell.",
+                    "'Rule one of training, noble traitor: no food until you kneel at the sound of the bell. Let's see how long your Sun pride lasts.'"
+                ],
+                s: "ignis", img: "", d: true, sh: false,
+                c: [
+                    { t: "Talk to Ignis: 'Why do you obey a 5-year-old tyrant like Sunny?'", nx: "prison_talk_1" },
+                    { t: "Endure the starvation training in silence.", nx: "prison_2" }
+                ]
+            },
+            prison_talk_1: {
+                n: "Ignis (Prison Warden)", voice: "ignis", bgm: "cisza", loc: "prison", locName: "ZWS ASH PRISON",
+                pages: [
+                    "Ignis scoffs, leaning against the hot bars: 'Because on Planet 009, age 5 is adulthood, and Sunny's flame is the strongest in three centuries.'",
+                    "'Either you break and become her loyal hound, or you rot in this cage. Now listen to the bell...'"
+                ],
+                s: "ignis", img: "", d: true, sh: false,
+                c: [
+                    { t: "Ask Ignis what happened to Star after you were captured.", nx: "prison_talk_2" },
+                    { t: "Continue to the next stage of conditioning.", nx: "prison_2" }
+                ]
+            },
+            prison_talk_2: {
+                n: "Ignis (Prison Warden)", voice: "ignis", bgm: "cisza", loc: "prison", locName: "ZWS ASH PRISON",
+                pages: [
+                    "'That four-winged freak? Locked back in the Morning Sunset basement with a fork in her skull, scrubbing floors like she was born to do.'",
+                    "Ignis rings the silver bell sharply—your starving stomach twists painfully as he slides a metal bowl toward the bars."
+                ],
+                s: "ignis", img: "", d: true, sh: true,
+                c: [{ t: "Crawl toward the bowl as your mind begins to break...", nx: "prison_2" }]
+            },
+            prison_2: {
+                n: "Sunny (ZWS Leader)", voice: "sunny", bgm: "cisza", loc: "prison", locName: "ZWS PRISON — FINAL TEST",
+                pages: [
+                    "Days of hunger and bell-conditioning blur together until your instincts replace your pride. Suddenly, the prison doors swing open.",
+                    "Sunny walks up to your cage holding a piece of meat, smiling coldly: 'Let's see if our proud Sun is trained. SIT.'"
+                ],
+                s: "sunny", img: "", d: false, sh: false,
+                c: [
+                    { t: "Sit", nx: "e8" },
+                    { t: "@#$%&?!*", nx: "e8" }
+                ]
+            },
+            star_cage_1: {
+                n: "Star (Whispering)", voice: "star", bgm: "cisza", loc: "star_house", locName: "MORNING SUNSET CAGE", walk: true,
+                pages: [
+                    "Sunny drags you into a gilded iron cage inside the Morning Sunset mansion—right beside the basement where Star is chained.",
+                    "Star presses her face near the bars, tears in her eyes: 'I'm so sorry, {name}... They're keeping us alive only until the Day of Falling Stars so we can grant Sunny's wish...'"
+                ],
+                s: "star", img: "", d: true, sh: false,
+                c: [{ t: "Count the agonizing days until the Day of Falling Stars arrives...", nx: "e9" }]
+            },
+            desert_escape: {
+                n: "Aurelia (Black Hole Royal)", voice: "royal", bgm: "pustynia", loc: "royal_palace", locName: "ROYAL BLACK HOLE PALACE", walk: true,
+                pages: [
+                    "Thanks to your collected food rations, you and Star survive the scorching Red Desert and reach the hidden obsidian palace of the 0.0002% Black Hole Royals!",
+                    "Queen Aurelia looks down from her gravitational throne: 'Time moves slowly for us, yet your courage proved ZWS threatens Planet 009. We shall end Sunny's war today.'"
+                ],
+                s: "royal", img: "", d: false, sh: false,
+                c: [{ t: "Witness the Royal Black Holes end the war!", nx: "e11" }]
+            },
+            e1: {
+                n: "MAIN ENDING 1 — ASCENSION", voice: "narrator", bgm: "bunkier", loc: "observatory", locName: "ASCENSION",
+                pages: [
+                    "You take Sunny's lethal blast for Star! Broken by your sacrifice, Star ascends into a Black Hole, wipes out ZWS, and saves you! [DAY 2 UNLOCKED]"
+                ],
+                s: "star", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e2: {
+                n: "ENDING 2 — GENERAL OF THE SUN (PACT)", voice: "narrator", bgm: "sunny", loc: "observatory", locName: "ZWS GENERAL",
+                pages: [
+                    "You sign Sunny's burning parchment in blood, betraying the bunker survivors and rising as a feared General of ZWS."
+                ],
+                s: "sunny", img: "", d: false, sh: false,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e3: {
+                n: "ENDING 3 — ASHES UNDER BETELGEUSE", voice: "narrator", bgm: "cisza", loc: "observatory", locName: "ASHES",
+                pages: ["Frozen in terror, neither you nor Star escapes. Sunny's fire consumes you both in seconds."],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e4: {
+                n: "MAIN ENDING 4 — THE DAISY", voice: "narrator", bgm: "kanaly", loc: "daisy_meadow", locName: "HEALED PLANET 009", walk: true,
+                pages: [
+                    "You die of starvation so Star survives. Star ascends into a Black Hole, ends ZWS, and heals Planet 009.",
+                    "You are reborn as a small white daisy on green earth—watching Star water you every morning. [STANDALONE GAME 'DAY 1.5: THE DAISY' UNLOCKED!]"
+                ],
+                s: "star", img: "", d: false, sh: false,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e5: {
+                n: "ENDING 5 — ETERNAL ECLIPSE", voice: "narrator", bgm: "cisza", loc: "wastes", locName: "ECLIPSE",
+                pages: ["Starvation claims you both in the wastes. With nobody left to oppose her, Sunny wipes out every remaining race."],
+                s: "", img: "", d: true, sh: false,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e6: {
+                n: "ENDING 6 — BLADE OF VENGEANCE", voice: "narrator", bgm: "pustynia", loc: "observatory", locName: "VENGEANCE",
+                pages: ["Keeping your strength until the final strike, you cut Sunny down with your knife, shattering ZWS forever!"],
+                s: "", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e7: {
+                n: "ENDING 7 — THE GUILLOTINE", voice: "narrator", bgm: "cisza", loc: "observatory", locName: "EXECUTION",
+                pages: ["Your strength fails mid-lunge. Sunny's executioners pin you down and behead you before the cheering legion."],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e8: {
+                n: "ENDING 8 — HOUND OF THE SUN", voice: "narrator", bgm: "sunny", loc: "prison", locName: "BROKEN GENERAL",
+                pages: [
+                    "Whether you tried to curse or obey, your starved body sits automatically for food. Sunny laughs and throws a General's cape over your shoulders—her loyal hound."
+                ],
+                s: "sunny", img: "", d: false, sh: false,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e9: {
+                n: "ENDING 9 — THE FORBIDDEN WISH", voice: "narrator", bgm: "cisza", loc: "star_house", locName: "WISH CURSE",
+                pages: [
+                    "When the Day of Falling Stars arrives, Sunny forces you to grant her wish for absolute rule. Your Star body explodes in agony, rotting away before rebirth."
+                ],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e10: {
+                n: "ENDING 10 — LUNAR CINDERS", voice: "narrator", bgm: "cisza", loc: "observatory", locName: "ASHES",
+                pages: ["'A rebellious Moon has zero use to me!' Sunny snaps her fingers and incinerates you instantly."],
+                s: "sunny", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e11: {
+                n: "MAIN ENDING 11 — ROYAL SALVATION", voice: "narrator", bgm: "pustynia", loc: "royal_palace", locName: "VICTORY",
+                pages: ["With the untouchable Black Hole Royals intervening, Sunny's ZWS army is crushed and Planet 009 is saved!"],
+                s: "royal", img: "", d: false, sh: false,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            },
+            e12: {
+                n: "MAIN ENDING 12 — SELF-ASCENSION", voice: "narrator", bgm: "bunkier", loc: "observatory", locName: "BLACK HOLE",
+                pages: [
+                    "Enduring unimaginable agony, you sever your own Star antennae and tail—ascending into a Black Hole yourself and defeating Sunny!"
+                ],
+                s: "royal", img: "", d: false, sh: true,
+                c: [{ t: "LOAD SAVED SCENE", nx: "LOAD" }, { t: "Restart Day 1", nx: "start" }]
+            }
+        };
+        let pName = localStorage.getItem("ts_n") || "Guest";
+        let pRace = localStorage.getItem("ts_r") || "Star";
+        let pPron = JSON.parse(localStorage.getItem("ts_p") || '{"they":"they","them":"them","their":"their","are":"are"}');
+        let unEnds = JSON.parse(localStorage.getItem("ts_e") || "[]");
+        let en = 100, cur = "start", tInt;
+        let isRested = false, hasFood = false;
+        let pageIdx = 0, isTyping = false, currentFullText = "";
+        let audioCtx = null, sfxEnabled = true, bgmEnabled = true, currentBgmKey = "";
+
+        const bgmMap = {
+            kanaly: document.getElementById("audioKanaly"),
+            bunkier: document.getElementById("audioBunkier"),
+            pustynia: document.getElementById("audioPustynia"),
+            sunny: document.getElementById("audioPulapkaSunny")
+        };
+
+        function setBgm(key) {
+            if (currentBgmKey === key && bgmEnabled) return;
+            currentBgmKey = key;
+            Object.values(bgmMap).forEach(function(a) { if (a) a.pause(); });
+            if (!bgmEnabled || !key || key === "cisza" || !bgmMap[key]) return;
+            bgmMap[key].volume = 0.42;
+            bgmMap[key].play().catch(function() {});
+        }
+
+        function toggleBgm() {
+            bgmEnabled = !bgmEnabled;
+            document.getElementById("bgm-btn").innerText = bgmEnabled ? "BGM: ON" : "BGM: OFF";
+            if (bgmEnabled) {
+                const k = currentBgmKey;
+                currentBgmKey = "";
+                setBgm(k);
+            } else {
+                Object.values(bgmMap).forEach(function(a) { if (a) a.pause(); });
+            }
+        }
+
+        function toggleVoice() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById("sfx-btn").innerText = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+        }
+        function playVoiceBlip(voiceType) {
+            if (!sfxEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const pitchMap = { star: 520, sunny: 680, lyra: 460, kael: 310, mira: 610, ignis: 410, solis: 480, astra: 440, royal: 260, narrator: 230 };
+                const baseFreq = pitchMap[voiceType] || 360;
+                osc.type = voiceType === "sunny" ? "sawtooth" : (voiceType === "narrator" ? "triangle" : "sine");
+                osc.frequency.setValueAtTime(baseFreq + (Math.random() * 85 - 40), audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.045);
+            } catch (e) {}
+        }
+
+        window.addEventListener("DOMContentLoaded", function() {
+            updEnds();
+            const inp = document.getElementById("p-name");
+            if (inp) inp.addEventListener("keypress", function(e) { if (e.key === "Enter") setName(); });
+        });
+
+        function go(a, b) { document.getElementById(a).classList.add("hidden"); document.getElementById(b).classList.remove("hidden"); }
+        function setPron(c) { pPron = c === "he" ? { they: "he", them: "him", their: "his", are: "is" } : c === "she" ? { they: "she", them: "her", their: "her", are: "is" } : { they: "they", them: "them", their: "their", are: "are" }; localStorage.setItem("ts_p", JSON.stringify(pPron)); go("s-pron", "s-name"); }
+        function setName() { pName = document.getElementById("p-name").value.trim() || "Guest"; localStorage.setItem("ts_n", pName); go("s-name", "s-race"); }
+        function setRace(r) { pRace = r; localStorage.setItem("ts_r", pRace); document.getElementById("h-race").innerText = "RACE: " + pRace.toUpperCase(); go("s-race", "game"); en = 100; isRested = false; hasFood = false; updHud(); scene("start"); }
+
+        function updHud() {
+            document.getElementById("h-en").innerText = "ENERGY: " + en + "%";
+            document.getElementById("h-stat").innerText = (isRested ? "RESTED" : "TIRED") + " | " + (hasFood ? "FOOD: YES" : "NO FOOD");
+        }
+        function updEnds() { const btn = document.getElementById("end-btn"); if (btn) btn.innerText = "ENDINGS (" + unEnds.length + " / 12)"; }
+        function openEnds() {
+            const l = document.getElementById("end-list"); l.innerHTML = "";
+            ENDS.forEach(function(x) {
+                const ok = unEnds.includes(x.id);
+                const card = document.createElement("div"); card.className = ok ? "end-card ok" : "end-card";
+                const title = document.createElement("div"); title.className = "end-t"; title.innerText = ok ? "✓ " + x.t : "🔒 ??? (LOCKED)";
+                const desc = document.createElement("div"); desc.className = "end-d"; desc.innerText = ok ? x.h : "Hint: " + x.h;
+                card.appendChild(title); card.appendChild(desc); l.appendChild(card);
+            });
+            go("s-title", "s-ends");
+        }
+
+        function save() { localStorage.setItem("ts_save", JSON.stringify({ cur: cur, en: en, isRested: isRested, hasFood: hasFood, pName: pName, pRace: pRace, pPron: pPron })); alert("Scene saved!"); }
+        function load() {
+            const raw = localStorage.getItem("ts_save"); if (!raw) return alert("No saved scene yet!");
+            const d = JSON.parse(raw); en = d.en; isRested = !!d.isRested; hasFood = !!d.hasFood; pName = d.pName; pRace = d.pRace; pPron = d.pPron;
+            document.getElementById("h-race").innerText = "RACE: " + pRace.toUpperCase(); updHud(); scene(d.cur);
+        }
+        function loadTitle() { if (!localStorage.getItem("ts_save")) return alert("Start NEW GAME first!"); go("s-title", "game"); load(); }
+        function fmt(t) { return t.replace(/{name}/g, pName).replace(/{race}/g, pRace).replace(/{they}/g, pPron.they).replace(/{them}/g, pPron.them).replace(/{their}/g, pPron.their).replace(/{are}/g, pPron.are); }
+
+        function triggerWalkEffect() {
+            const wf = document.getElementById("walk-fade"), bg = document.getElementById("bg-layer");
+            wf.classList.add("active"); bg.classList.remove("walk-bob"); void bg.offsetWidth; bg.classList.add("walk-bob");
+            setTimeout(function() { wf.classList.remove("active"); }, 320);
+        }
+
+        function scene(id) {
+            if (id === "LOAD") return load();
+            if (id === "GEN_MINI") return startGeneratorMini();
+            if (id === "UNDERTALE_MINI") return startUndertaleMini();
+            if (id === "SC_MINI") return startSkillCheckMini();
+            if (id === "ORB_MINI") return startOrbMini();
+            if (id === "desert_escape" && !hasFood) return scene("w1");
+
+            if (id.startsWith("e") && !unEnds.includes(id)) { unEnds.push(id); localStorage.setItem("ts_e", JSON.stringify(unEnds)); updEnds(); }
+            if (id === "start") { en = 100; isRested = false; hasFood = false; }
+
+            cur = id; pageIdx = 0;
+            const sc = STORY[id];
+            if (sc.en) en = Math.max(0, Math.min(100, en + sc.en));
+            if (sc.rested) isRested = true;
+            if (sc.food) hasFood = true;
+            updHud();
+
+            if (sc.bgm) setBgm(sc.bgm);
+            if (sc.walk) triggerWalkEffect();
+            document.getElementById("h-loc").innerText = sc.locName || "PLANET 009";
+            document.getElementById("bg-layer").innerHTML = LOCATIONS[sc.loc] || LOCATIONS.ruins;
+
+            const g = document.getElementById("game");
+            g.classList.remove("shake");
+            g.classList.toggle("escape-run", !!sc.run);
+            document.getElementById("danger-vignette").classList.toggle("hidden", !sc.run);
+            if (sc.sh) { void g.offsetWidth; g.classList.add("shake"); }
+
+            document.getElementById("spk").innerText = fmt(sc.n);
+            document.getElementById("dark").classList.toggle("hidden", !sc.d);
+
+            const ch = document.getElementById("char"), cImg = document.getElementById("char-img");
+            ["svg-star", "svg-sunny", "svg-ignis", "svg-solis", "svg-astra", "svg-lyra", "svg-kael", "svg-mira", "svg-royal"].forEach(function(sId) {
+                document.getElementById(sId).classList.add("hidden");
+            });
+
+            if (sc.img) { cImg.src = sc.img; cImg.classList.remove("hidden"); ch.classList.add("hidden"); }
+            else if (sc.s && document.getElementById("svg-" + sc.s)) {
+                ch.classList.remove("hidden");
+                document.getElementById("svg-" + sc.s).classList.remove("hidden");
+                cImg.classList.add("hidden");
+            } else { ch.classList.add("hidden"); cImg.classList.add("hidden"); }
+
+            renderPage();
+        }
+
+        function renderPage() {
+            const sc = STORY[cur], box = document.getElementById("chc"), hint = document.getElementById("next-hint"), el = document.getElementById("txt");
+            box.innerHTML = ""; hint.classList.add("hidden"); clearInterval(tInt);
+            currentFullText = fmt(sc.pages[pageIdx]); el.innerText = ""; isTyping = true;
+            let i = 0;
+            tInt = setInterval(function() {
+                const ch = currentFullText.charAt(i);
+                el.innerText += ch;
+                if (i % 2 === 0 && ch !== " ") playVoiceBlip(sc.voice || "narrator");
+                i++;
+                if (i >= currentFullText.length) finishTyping();
+            }, 20);
+        }
+
+        function finishTyping() {
+            clearInterval(tInt); isTyping = false;
+            document.getElementById("txt").innerText = currentFullText;
+            const sc = STORY[cur];
+            if (pageIdx < sc.pages.length - 1) {
+                document.getElementById("next-hint").classList.remove("hidden");
+            } else {
+                const box = document.getElementById("chc"); box.innerHTML = "";
+                sc.c.forEach(function(o) {
+                    if (o.race && o.race !== pRace) return;
+                    if (o.raceNot && o.raceNot === pRace) return;
+                    const b = document.createElement("button"); b.className = "c-btn";
+                    b.innerText = (o.race ? "[" + o.race.toUpperCase() + "] " : "> ") + fmt(o.t);
+                    b.onclick = function(e) {
+                        e.stopPropagation();
+                        if (o.en) { en = Math.max(0, Math.min(100, en + o.en)); updHud(); }
+                        scene(o.nx);
+                    };
+                    box.appendChild(b);
+                });
+            }
+        }
+
+        function advanceDialogue(e) {
+            if (e && e.target && e.target.classList.contains("c-btn")) return;
+            if (isTyping) { finishTyping(); return; }
+            const sc = STORY[cur];
+            if (sc && pageIdx < sc.pages.length - 1) { pageIdx++; renderPage(); }
+        }
+        // 1. MINI-GRA GENERATOR (FORSAKEN STYLE)
+        function startGeneratorMini() {
+            const m = document.getElementById("mini");
+            m.classList.remove("hidden");
+            let tm = isRested ? 16 : 10, fixed = 0, selColor = null;
+            const colors = [
+                { id: "red", label: "RED WIRE", hex: "#ff4d6d" },
+                { id: "blue", label: "BLUE WIRE", hex: "#4cc9f0" },
+                { id: "yellow", label: "YELLOW WIRE", hex: "#ffd166" },
+                { id: "purple", label: "PURPLE WIRE", hex: "#c77dff" }
+            ];
+            const rightOrder = [...colors].sort(() => Math.random() - 0.5);
+
+            m.innerHTML = `
+                <h2 style="color:#ff4d6d;">⚡ REPAIR GATE GENERATOR (FORSAKEN) ⚡</h2>
+                <p style="margin-bottom:6px;">Click matching wire colors on Left & Right! ${isRested ? "(RESTED BONUS: +6s)" : "(TIRED: LESS TIME)"}</p>
+                <div id="gen-tm" style="color:#ffd166;font-weight:bold;font-size:1.1rem;">Time: ${tm}s | Circuits: 0 / 4</div>
+                <div class="gen-grid">
+                    <div class="gen-col" id="gen-left"></div>
+                    <div class="gen-col" id="gen-right"></div>
+                </div>
+            `;
+
+            colors.forEach(c => {
+                const b = document.createElement("button");
+                b.className = "wire-btn"; b.style.background = c.hex; b.innerText = c.label; b.dataset.c = c.id;
+                b.onclick = () => {
+                    document.querySelectorAll("#gen-left .wire-btn").forEach(x => x.classList.remove("sel"));
+                    b.classList.add("sel"); selColor = c.id;
+                };
+                document.getElementById("gen-left").appendChild(b);
+            });
+
+            rightOrder.forEach(c => {
+                const b = document.createElement("button");
+                b.className = "wire-btn"; b.style.background = c.hex; b.innerText = c.label; b.dataset.c = c.id;
+                b.onclick = () => {
+                    if (selColor === c.id) {
+                        document.querySelector(`#gen-left .wire-btn[data-c="${c.id}"]`).classList.add("done");
+                        b.classList.add("done"); selColor = null; fixed++;
+                        document.getElementById("gen-tm").innerText = `Time: ${tm}s | Circuits: ${fixed} / 4`;
+                        if (fixed >= 4) { clearInterval(gInt); m.classList.add("hidden"); scene("gen_success"); }
+                    }
+                };
+                document.getElementById("gen-right").appendChild(b);
+            });
+
+            const gInt = setInterval(() => {
+                tm--;
+                const el = document.getElementById("gen-tm");
+                if (el) el.innerText = `Time: ${tm}s | Circuits: ${fixed} / 4`;
+                if (tm <= 0) { clearInterval(gInt); m.classList.add("hidden"); scene("gen_fail"); }
+            }, 1000);
+        }
+
+        // 2. MINI-GRA UNDERTALE (TYLKO DLA STAR I MOON — BLASTERY + FALE OGNIA)
+        function startUndertaleMini() {
+            setBgm("sunny");
+            const m = document.getElementById("mini");
+            m.classList.remove("hidden");
+            m.innerHTML = `
+                <h2 style="color:#ff9e00;margin-bottom:4px;">🔥 SUNNY'S UNDERTALE TRAP: DODGE BLASTERS & FLAME WAVES! 🔥</h2>
+                <div id="ut-stat" style="color:#fff;font-weight:bold;margin-bottom:8px;">HP: 100% | Survive: 15s</div>
+                <canvas id="ut-cv" width="440" height="310" style="border:3px solid #ff4d6d;background:#000;"></canvas>
+            `;
+            const cv = document.getElementById("ut-cv"), ctx = cv.getContext("2d");
+            let hp = 100, tm = 15, active = true, fires = [], waves = [], blasters = [], keys = {};
+            const pl = { x: 220, y: 230, r: 10, v: 4.6, col: pRace === "Moon" ? "#4cc9f0" : "#ffffff" };
+            const kd = e => keys[e.key.toLowerCase()] = true, ku = e => keys[e.key.toLowerCase()] = false;
+            window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
+
+            const tmr = setInterval(() => {
+                if (!active) return;
+                tm--;
+                document.getElementById("ut-stat").innerText = `HP: ${hp}% | Survive: ${tm}s`;
+                if (tm % 3 === 0) {
+                    const isHoriz = Math.random() < 0.5;
+                    blasters.push({ horiz: isHoriz, pos: isHoriz ? (60 + Math.random() * 190) : (60 + Math.random() * 320), warn: 45, fire: 22 });
+                }
+                if (tm % 2 === 0) {
+                    const fromLeft = Math.random() < 0.5;
+                    waves.push({ x: fromLeft ? -25 : 465, y: 255, w: 22, h: 55, vx: fromLeft ? 4.2 : -4.2 });
+                }
+                if (tm <= 0) endUt(true);
+            }, 1000);
+
+            function endUt(win) {
+                active = false; clearInterval(tmr);
+                window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku);
+                m.classList.add("hidden");
+                scene(win ? "sunny_win_options" : "sunny_lose_route");
+            }
+
+            function hitPlayer(dmg) {
+                hp -= dmg;
+                document.getElementById("ut-stat").innerText = `HP: ${Math.max(0, hp)}% | Survive: ${tm}s`;
+                if (hp <= 0) endUt(false);
+            }
+
+            function loop() {
+                if (!active) return;
+                if ((keys["w"] || keys["arrowup"]) && pl.y > 12) pl.y -= pl.v;
+                if ((keys["s"] || keys["arrowdown"]) && pl.y < 298) pl.y += pl.v;
+                if ((keys["a"] || keys["arrowleft"]) && pl.x > 12) pl.x -= pl.v;
+                if ((keys["d"] || keys["arrowright"]) && pl.x < 428) pl.x += pl.v;
+
+                if (Math.random() < 0.13) fires.push({ x: Math.random() * 420 + 10, y: -10, r: 8, vx: (Math.random() - 0.5) * 2.2, vy: 3.0 + Math.random() * 2.2 });
+
+                ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 440, 310);
+
+                for (let i = waves.length - 1; i >= 0; i--) {
+                    let w = waves[i]; w.x += w.vx;
+                    ctx.fillStyle = "#ff9e00"; ctx.fillRect(w.x, w.y, w.w, w.h);
+                    if (pl.x + pl.r > w.x && pl.x - pl.r < w.x + w.w && pl.y + pl.r > w.y) {
+                        waves.splice(i, 1); hitPlayer(20); if (!active) return;
+                    } else if (w.x < -50 || w.x > 490) waves.splice(i, 1);
+                }
+
+                for (let i = blasters.length - 1; i >= 0; i--) {
+                    let b = blasters[i];
+                    if (b.warn > 0) {
+                        b.warn--;
+                        ctx.strokeStyle = "rgba(255, 50, 50, 0.7)"; ctx.lineWidth = 2; ctx.beginPath();
+                        if (b.horiz) { ctx.moveTo(0, b.pos); ctx.lineTo(440, b.pos); }
+                        else { ctx.moveTo(b.pos, 0); ctx.lineTo(b.pos, 310); }
+                        ctx.stroke();
+                    } else if (b.fire > 0) {
+                        b.fire--;
+                        ctx.fillStyle = "#fff3b0";
+                        if (b.horiz) ctx.fillRect(0, b.pos - 14, 440, 28);
+                        else ctx.fillRect(b.pos - 14, 0, 28, 310);
+                        const hit = b.horiz ? Math.abs(pl.y - b.pos) < 18 : Math.abs(pl.x - b.pos) < 18;
+                        if (hit && b.fire % 8 === 0) { hitPlayer(15); if (!active) return; }
+                    } else blasters.splice(i, 1);
+                }
+
+                for (let i = fires.length - 1; i >= 0; i--) {
+                    let f = fires[i]; f.x += f.vx; f.y += f.vy;
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = "#ff4500"; ctx.fill();
+                    if (Math.hypot(pl.x - f.x, pl.y - f.y) < pl.r + f.r - 2) {
+                        fires.splice(i, 1); hitPlayer(15); if (!active) return;
+                    } else if (f.y > 320) fires.splice(i, 1);
+                }
+
+                ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fillStyle = pl.col; ctx.fill();
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        // 3. MINI-GRA SKILL CHECK (DANDY'S WORLD STYLE)
+        function startSkillCheckMini() {
+            const m = document.getElementById("mini");
+            m.classList.remove("hidden");
+            m.innerHTML = `
+                <h2 style="color:#ffd166;">🎯 COMBAT SKILL CHECK (DANDY'S WORLD) 🎯</h2>
+                <p>Click STRIKE when the red needle enters the white/gold zone! ${isRested ? "(RESTED: WIDE ZONE)" : ""}</p>
+                <div class="sc-ring"><div class="sc-zone"></div><div class="sc-needle" id="sc-nd"></div></div>
+                <button class="btn" id="sc-hit">STRIKE NOW!</button>
+            `;
+            let deg = 0, runSc = true;
+            const nd = document.getElementById("sc-nd");
+            const scLoop = setInterval(() => {
+                if (!runSc) return;
+                deg = (deg + (isRested ? 4 : 6)) % 360;
+                nd.style.transform = `rotate(${deg}deg)`;
+            }, 16);
+
+            document.getElementById("sc-hit").onclick = () => {
+                runSc = false; clearInterval(scLoop); m.classList.add("hidden");
+                const maxAngle = isRested ? 115 : 85;
+                if (deg <= maxAngle || deg >= 335) startOrbMini();
+                else scene("e7");
+            };
+        }
+
+        // 4. MINI-GRA 12 SZARYCH KUL SIŁY
+        function startOrbMini() {
+            const m = document.getElementById("mini");
+            m.classList.remove("hidden");
+            m.innerHTML = `
+                <div style="color:#ff3333;font-weight:bold;font-size:1.1rem">CLICK THE LARGE GREY ORBS TO KEEP YOUR STRENGTH!</div>
+                <div id="m-stat" style="color:#fff;margin-top:8px">Time: 10s | Strength: 0 / 12</div>
+                <div id="arena"></div>
+            `;
+            const ar = document.getElementById("arena"), st = document.getElementById("m-stat");
+            let sc = 0, tm = 10;
+            const sp = function() {
+                if (sc >= 12 || tm <= 0) return;
+                const o = document.createElement("div"); o.className = "orb";
+                o.style.left = Math.max(5, Math.floor(Math.random() * (ar.clientWidth - 75))) + "px";
+                o.style.top = Math.max(5, Math.floor(Math.random() * (ar.clientHeight - 75))) + "px";
+                o.onclick = function() {
+                    sc++; o.remove(); st.innerText = "Time: " + tm + "s | Strength: " + sc + " / 12";
+                    if (sc >= 12) { clearInterval(cd); clearInterval(si); m.classList.add("hidden"); scene("e6"); } else sp();
+                };
+                ar.appendChild(o); setTimeout(function() { if (o.parentNode) o.remove(); }, 1400);
+            };
+            sp(); const si = setInterval(sp, 650);
+            const cd = setInterval(function() {
+                tm--; st.innerText = "Time: " + tm + "s | Strength: " + sc + " / 12";
+                if (tm <= 0) { clearInterval(cd); clearInterval(si); m.classList.add("hidden"); scene(sc >= 12 ? "e6" : "e7"); }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

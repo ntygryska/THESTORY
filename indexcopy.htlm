@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Story</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #050505;
+            color: #f0f0f0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier Prime', monospace;
+        }
+
+        /* 1. SPLASH SCREEN (STAR STUDIO) */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #ffffff;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+            transition: opacity 1.5s ease-in-out;
+        }
+        #splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #intro-logo {
+            width: 85%; max-width: 550px; height: auto; opacity: 0;
+            animation: fadeInLogo 2.5s ease-out forwards, gentleGlow 2.5s ease-in-out 2.5s infinite alternate;
+        }
+        @keyframes fadeInLogo {
+            0% { opacity: 0; transform: scale(0.92); filter: blur(4px); }
+            100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+        }
+        @keyframes gentleGlow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 215, 0, 0.2)); }
+            100% { transform: scale(1.03); filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6)); }
+        }
+
+        /* 2. TITLE SCREEN (THE STORY) */
+        #title-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle, #2a0000 0%, #050505 85%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 5000; text-align: center; padding: 20px;
+            transition: opacity 0.8s ease;
+        }
+        #title-screen h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.8rem, 8vw, 5rem);
+            color: #d90429;
+            text-shadow: 0 0 20px rgba(217, 4, 41, 0.7);
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+        #title-screen p {
+            color: #aaa; margin-bottom: 40px; font-size: 1rem; letter-spacing: 2px;
+        }
+        
+        /* RED START BUTTON WITH BLACK TEXT */
+        .start-btn {
+            background-color: #d90429;
+            color: #050505;
+            border: 3px solid #ff2a4b;
+            padding: 16px 45px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            letter-spacing: 3px;
+            border-radius: 4px;
+            box-shadow: 0 0 18px rgba(217, 4, 41, 0.6);
+            transition: 0.3s;
+        }
+        .start-btn:hover {
+            background-color: #ff1e42;
+            color: #000000;
+            box-shadow: 0 0 30px rgba(255, 42, 75, 0.95);
+            transform: scale(1.05);
+        }
+
+        /* 3. PRONOUN SELECTION SCREEN */
+        #pronoun-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle, #1f0000 0%, #050505 90%);
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 4000; text-align: center; padding: 20px;
+            opacity: 0; transition: opacity 0.8s ease;
+        }
+        #pronoun-screen h2 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: #ff3333;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+        #pronoun-screen p {
+            color: #bbb; margin-bottom: 30px; font-size: 0.95rem;
+        }
+        .pronoun-options {
+            display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 320px;
+        }
+
+        /* RED PRONOUN BUTTONS WITH BLACK TEXT */
+        .pronoun-btn {
+            background-color: #d90429;
+            color: #050505;
+            border: 2px solid #ff2a4b;
+            padding: 15px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            transition: 0.3s;
+            box-shadow: 0 0 12px rgba(217, 4, 41, 0.4);
+        }
+        .pronoun-btn:hover {
+            background-color: #ff1e42;
+            color: #000000;
+            border-color: #ff6680;
+            transform: scale(1.04);
+            box-shadow: 0 0 22px rgba(255, 42, 75, 0.85);
+        }
+
+        /* 4. MAIN GAME SCREEN */
+        #game-container {
+            position: relative; width: 100%; max-width: 900px; height: 100vh; max-height: 620px;
+            background: #111; border: 3px solid #d90429; overflow: hidden;
+            display: none;
+        }
+        #background { width: 100%; height: 100%; object-fit: cover; position: absolute; z-index: 1; opacity: 0.6; }
+        #character {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            height: 85%; z-index: 2; pointer-events: none; transition: 0.3s ease;
+        }
+        .hidden { display: none !important; }
+
+        /* DIALOGUE BOX WITH RED BORDER */
+        #dialogue-box {
+            position: absolute; bottom: 15px; left: 4%; width: 92%;
+            background: rgba(10, 0, 0, 0.94); border: 2px solid #d90429;
+            padding: 18px; z-index: 3; border-radius: 6px;
+            box-shadow: 0 0 25px rgba(217, 4, 41, 0.35);
+        }
+        #speaker-name { font-weight: bold; color: #ff3333; margin-bottom: 8px; font-size: 1.15rem; text-transform: uppercase; }
+        #dialogue-text { margin-bottom: 15px; line-height: 1.5; min-height: 45px; font-size: 1rem; color: #f0f0f0; }
+
+        #choices { display: flex; flex-direction: column; gap: 8px; }
+        
+        /* RED CHOICE BUTTONS WITH BLACK TEXT */
+        .choice-btn {
+            background-color: #d90429;
+            color: #050505;
+            border: 2px solid #ff2a4b;
+            padding: 12px 15px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.98rem;
+            font-weight: 700;
+            font-family: 'Courier Prime', monospace;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .choice-btn:hover {
+            background-color: #ff1e42;
+            color: #000000;
+            border-color: #ff8095;
+            padding-left: 22px;
+            box-shadow: 0 0 15px rgba(255, 42, 75, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: STUDIO SPLASH -->
+    <div id="splash-screen">
+        <img id="intro-logo" src="wstep.png" alt="Star Studio">
+    </div>
+
+    <!-- SCREEN 2: TITLE SCREEN -->
+    <div id="title-screen">
+        <h1>THE STORY</h1>
+        <p>Not every ticket guarantees a return...</p>
+        <button class="start-btn" onclick="openPronounSelect()">START</button>
+    </div>
+
+    <!-- SCREEN 3: PRONOUN SELECTION -->
+    <div id="pronoun-screen">
+        <h2>CHOOSE YOUR PRONOUNS</h2>
+        <p>This choice will stay with you until the final curtain.</p>
+        <div class="pronoun-options">
+            <button class="pronoun-btn" onclick="selectPronouns('he')">He / Him</button>
+            <button class="pronoun-btn" onclick="selectPronouns('she')">She / Her</button>
+            <button class="pronoun-btn" onclick="selectPronouns('they')">They / Them</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: GAMEPLAY -->
+    <div id="game-container">
+        <img id="background" src="" alt="" class="hidden">
+        <img id="character" src="" alt="" class="hidden">
+        
+        <div id="dialogue-box">
+            <div id="speaker-name"></div>
+            <p id="dialogue-text"></p>
+            <div id="choices"></div>
+        </div>
+    </div>
+	  <script>
+        // Splash screen fade-out timer
+        document.addEventListener("DOMContentLoaded", () => {
+            const splash = document.getElementById("splash-screen");
+            setTimeout(() => {
+                splash.classList.add("fade-out");
+                setTimeout(() => {
+                    splash.style.display = "none";
+                }, 1500);
+            }, 3500);
+        });
+
+        // Saved player pronouns (default: they/them)
+        let playerPronouns = {
+            they: "they",
+            them: "them",
+            their: "their",
+            are: "are",
+            were: "were"
+        };
+
+        let courage = 0;
+        let typingInterval;
+
+        // Transition from Title Screen to Pronoun Selection
+        function openPronounSelect() {
+            const titleScreen = document.getElementById("title-screen");
+            const pronounScreen = document.getElementById("pronoun-screen");
+            
+            titleScreen.style.opacity = "0";
+            setTimeout(() => {
+                titleScreen.style.display = "none";
+                pronounScreen.style.display = "flex";
+                setTimeout(() => { pronounScreen.style.opacity = "1"; }, 50);
+            }, 800);
+        }
+
+        // Save Pronouns and Start the Story
+        function selectPronouns(choice) {
+            if (choice === "he") {
+                playerPronouns = { they: "he", them: "him", their: "his", are: "is", were: "was" };
+            } else if (choice === "she") {
+                playerPronouns = { they: "she", them: "her", their: "her", are: "is", were: "was" };
+            } else {
+                playerPronouns = { they: "they", them: "them", their: "their", are: "are", were: "were" };
+            }
+
+            const pronounScreen = document.getElementById("pronoun-screen");
+            pronounScreen.style.opacity = "0";
+            setTimeout(() => {
+                pronounScreen.style.display = "none";
+                document.getElementById("game-container").style.display = "block";
+                showScene("start");
+            }, 800);
+        }
+
+        // Replace pronoun placeholders in dialogue
+        function formatText(text) {
+            return text
+                .replace(/\{they\}/g, playerPronouns.they)
+                .replace(/\{They\}/g, playerPronouns.they.charAt(0).toUpperCase() + playerPronouns.they.slice(1))
+                .replace(/\{them\}/g, playerPronouns.them)
+                .replace(/\{Them\}/g, playerPronouns.them.charAt(0).toUpperCase() + playerPronouns.them.slice(1))
+                .replace(/\{their\}/g, playerPronouns.their)
+                .replace(/\{Their\}/g, playerPronouns.their.charAt(0).toUpperCase() + playerPronouns.their.slice(1))
+                .replace(/\{are\}/g, playerPronouns.are)
+                .replace(/\{were\}/g, playerPronouns.were);
+        }
+
+        // STORY SCRIPT
+        const story = {
+            start: {
+                name: "Narrator",
+                text: "Rain drums against the faded canvas of the old tent. You hold a crumpled ticket in your hand.",
+                bg: "",
+                char: "",
+                choices: [
+                    { text: "Pull back the curtain and step inside.", next: "entrance", points: 1 },
+                    { text: "Hesitate for a moment before moving.", next: "hesitation", points: -1 }
+                ]
+            },
+            entrance: {
+                name: "Ringmaster",
+                text: "Ah, look who finally arrived! Look at {them}... {They} {are} shaking like a leaf, yet {they} still came.",
+                bg: "",
+                char: "",
+                choices: [
+                    { text: "Who are you? What is this place?", next: "question" },
+                    { text: "I only came to return this ticket.", next: "ticket" }
+                ]
+            },
+            hesitation: {
+                name: "Voice behind the curtain",
+                text: "Don't leave {them} standing in the rain! Invite {them} in, the show cannot start without our guest...",
+                bg: "",
+                char: "",
+                choices: [
+                    { text: "Step inside the tent.", next: "entrance" }
+                ]
+            },
+            question: {
+                name: "Ringmaster",
+                text: "They call me the Ringmaster. And as for our new guest... {they} will soon become part of the show. (To be continued)",
+                bg: "",
+                char: "",
+                choices: [
+                    { text: "Play again", next: "start" }
+                ]
+            },
+            ticket: {
+                name: "Ringmaster",
+                text: "There are no refunds here. Once a guest touches that ticket, {their} soul belongs to the circus. (To be continued)",
+                bg: "",
+                char: "",
+                choices: [
+                    { text: "Play again", next: "start" }
+                ]
+            }
+        };
+
+        function typeText(text, callback) {
+            clearInterval(typingInterval);
+            const textEl = document.getElementById("dialogue-text");
+            textEl.innerText = "";
+            let i = 0;
+            typingInterval = setInterval(() => {
+                textEl.innerText += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(typingInterval);
+                    if (callback) callback();
+                }
+            }, 25);
+        }
+
+        function showScene(sceneId) {
+            const scene = story[sceneId];
+            document.getElementById("speaker-name").innerText = scene.name;
+            
+            const bgImg = document.getElementById("background");
+            if (scene.bg) { bgImg.src = scene.bg; bgImg.classList.remove("hidden"); }
+            else { bgImg.classList.add("hidden"); }
+
+            const charImg = document.getElementById("character");
+            if (scene.char) { charImg.src = scene.char; charImg.classList.remove("hidden"); }
+            else { charImg.classList.add("hidden"); }
+
+            const choicesDiv = document.getElementById("choices");
+            choicesDiv.innerHTML = "";
+
+            const finalDialogue = formatText(scene.text);
+
+            typeText(finalDialogue, () => {
+                scene.choices.forEach(choice => {
+                    const btn = document.createElement("button");
+                    btn.className = "choice-btn";
+                    btn.innerText = "> " + formatText(choice.text);
+                    btn.onclick = () => {
+                        if (choice.points) courage += choice.points;
+                        showScene(choice.next);
+                    };
+                    choicesDiv.appendChild(btn);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
